@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 
+local ABILITIES = Config.Abilities
 local ability1Remote = Remotes.Ability1
 local ability2Remote = Remotes.Ability2
 
