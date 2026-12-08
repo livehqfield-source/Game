@@ -1,3 +1,7 @@
 node_modules/
 .DS_Store
 Thumbs.db
+*.rbxl
+*.rbxlx
+*.lock
+sourcemap.json
