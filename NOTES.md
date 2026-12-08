@@ -1,28 +1,23 @@
 # Game notes
 
-## Current state: step 1 (map) done
-- `src/server/Map.server.luau` builds the arena when the server starts:
-  - Everything lives in a Folder in workspace called "Map".
-  - Flat floor 200 x 120 studs (size from `src/shared/Config.luau`: MapWidth, MapDepth, WallHeight). Default Baseplate removed.
-  - Outer walls 20 studs high around the edge so players can't fall off.
-  - Attacker spawn (orange pad) at one end with 5 SpawnLocations; Defender spawn (teal pad) at the other end with 5 SpawnLocations.
-  - Core sites A and B on the defender half: coloured square floors with a floating BillboardGui letter above each. Site parts tagged "CoreSite" (CollectionService) with attribute SiteName = "A" or "B".
-  - Middle area connecting both sides, with at least 3 routes from attacker spawn to the sites.
-  - Cover: jumpable 4-stud-high wood crates and unjumpable 6-stud-high walls/crates around both sites and the middle.
-  - All parts Anchored; simple colours/materials (Concrete, Wood, Metal). Original layout.
+## Current state: step 2 (teams) done
+- `src/server/Map.server.luau` builds the arena when the server starts (see step 1 notes above).
+- `src/server/Teams.server.luau` (new) handles team assignment and initial spawn:
+  - Creates two Team objects in the Teams service: "Attackers" (Bright orange) and "Defenders" (Teal).
+  - On PlayerAdded, assigns each player to the team with fewer players (even split; ties go to Attackers).
+  - Links each SpawnLocation in workspace.Map to its team by name (`Attacker*` -> Attackers, `Defender*` -> Defenders), so Roblox auto-spawns players on their team's pad.
 - `Config.CoinCount = 0`: coin spawning removed from the arena for now; coin and saving code kept intact.
-- `Coins.server.luau` still exists but spawns nothing while CoinCount is 0.
 
 ## How to test in Studio
 1. Rojo connected (see README), then press **Play**.
-2. Workspace should contain a Folder "Map" with the floor, 4 outer walls, two coloured spawn pads, and sites A and B.
-3. Default Baseplate and default SpawnLocation should be gone.
-4. Sites A and B should have CollectionService tag "CoreSite" and attribute SiteName ("A"/"B"), plus a floating billboard letter above each floor.
-5. 5 orange SpawnLocations on the attacker pad and 5 teal ones on the defender pad.
-6. Walk the map: confirm 3 routes (left, center, right) from attacker spawn to each site, and that cover parts are Anchored.
+2. Teams service should contain "Attackers" (orange) and "Defenders" (teal).
+3. Join as two players: one should be Attackers, the other Defenders (even split).
+4. Join as a third player: they go to whichever team has fewer members.
+5. Each player spawns on their team's coloured pad (attackers at Z=+45 orange end, defenders at Z=-45 teal end).
+6. Default Baseplate and default SpawnLocation should be gone.
 
 ## Unfinished
-- Teams (step 2), guns (step 3), rounds (step 4) not built yet.
+- Guns (step 3), rounds (step 4), the Core (step 5), buy menu (step 6), abilities (step 7), HUD (step 8) not built yet.
 - Coins are disabled (CoinCount = 0); raise CoinCount in Config to bring coin spawning back.
 
 ## TODO for the human
