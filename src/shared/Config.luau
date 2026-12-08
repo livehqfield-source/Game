@@ -2,9 +2,15 @@
 -- Game settings in one place. Change numbers here, not inside the scripts.
 local Config = {
 	CoinValue = 1, -- coins added per pickup
-	CoinCount = 20, -- coins on the map at once
+	CoinCount = 0, -- coins on the map at once (0 = coin spawning disabled until the map is ready)
 	CoinRespawnSeconds = 5,
 	SpawnArea = { Center = Vector3.new(0, 3, 0), Size = 120 }, -- coins appear in this square
+
+	-- Map size (studs), used by src/server/Map.server.luau
+	MapWidth = 200,
+	MapDepth = 120,
+	WallHeight = 20, -- outer wall height, studs
+
 	DataStoreName = "PlayerData_v1", -- change the version to wipe everyone's saves
 }
 return Config
