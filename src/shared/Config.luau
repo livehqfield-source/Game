@@ -11,6 +11,15 @@ local Config = {
 	MapDepth = 120,
 	WallHeight = 20, -- outer wall height, studs
 
+	-- Gun (step 3). All values checked/enforced on the server.
+	Gun = {
+		Damage = 25, -- damage per hit
+		FireRate = 0.15, -- seconds between shots
+		Range = 200, -- studs
+		AmmoPerMag = 30, -- rounds per magazine
+		ReloadSeconds = 2, -- time to reload
+	},
+
 	DataStoreName = "PlayerData_v1", -- change the version to wipe everyone's saves
 }
 return Config
