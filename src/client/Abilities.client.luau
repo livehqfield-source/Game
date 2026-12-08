@@ -13,6 +13,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("R
 local ABILITIES = Config.Abilities
 local ability1Remote = Remotes.Ability1
 local ability2Remote = Remotes.Ability2
+-- Note: UserInputService not used directly; ContextActionService handles input
 
 local player = Players.LocalPlayer
 
@@ -108,12 +109,6 @@ ContextActionService:BindAction("Ability1", function(actionName, inputState, inp
 		ability1Remote:FireServer()
 	end
 end, false, Enum.KeyCode.E)
-
-ContextActionService:BindAction("Ability2", function(actionName, inputState, inputObject)
-	if inputState == Enum.UserInputState.Begin then
-		ability2Remote:FireServer()
-	end
-end, false, Enum.KeyCode.LeftBumper) -- LB / L1
 
 -- Touch buttons.
 ability1Button.MouseButton1Click:Connect(function()
