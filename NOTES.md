@@ -1,34 +1,35 @@
 # Game notes
 
-## Current state: step 4 (rounds) done
+## Current state: step 5 (the Core) done
 - `src/server/Map.server.luau` builds the arena (step 1, unchanged).
 - `src/server/Teams.server.luau` splits players into Attackers/Defenders (step 2, unchanged).
 - `src/server/Gun.server.luau` + `src/client/Gun.client.luau` server-authoritative rifle (step 3, unchanged).
-- `src/shared/Config.luau` gained a `Rounds` table: BuyPhaseSeconds = 20, RoundSeconds = 100, RoundsToWin = 7, SwapAfterRound = 6. Plus the `Gun` table from step 3.
-- `src/shared/Remotes.luau` added `"RoundState"` to NAMES and returns the `RoundState` RemoteEvent.
-- `src/server/Rounds.server.luau` (new): server-authoritative round loop.
-  - Buy phase (20s): everyone respawns on their team's pad, shooting disabled.
-  - Round (100s): shooting enabled; last team standing wins the round.
-  - Win conditions (elimination-based; Core plant/defuse added in step 5):
-    * Attackers win the round by defeating all Defenders.
-    * Defenders win the round by defeating all Attackers or by the timer running out.
-  - Score tracked; first to 7 rounds wins the match (MatchEnd phase).
-  - Sides swap after round 6 (before round 7).
-  - No auto-respawn mid-round (Players.RespawnTime = 999); defeated players spectate until the next round.
-  - Phase/time/score broadcast to clients via the `RoundState` remote and `workspace.RoundPhase` attribute (Gun.server reads it to block shooting in buy phase).
+- `src/server/Rounds.server.luau` buy phase, round timer, elimination wins, score to 7, side swap (step 4, unchanged).
+- `src/shared/Config.luau` gained a `Core` table: PlantSeconds = 4, DefuseSeconds = 7, FuseSeconds = 40. Plus `Gun` and `Rounds` tables from earlier steps.
+- `src/shared/Remotes.luau` added `"PlantCore"`, `"DefuseCore"`, `"CoreState"` to NAMES and returns the three RemoteEvents.
+- `src/server/Core.server.luau` (new): server-authoritative Core mechanics.
+  - At the start of each round, picks a random living Attacker to carry the Core (visible gold ball floating above them).
+  - Carrier holds E (or touch button) for 4s inside a CoreSite (A or B) to plant. Server validates: carrier, phase = Round, inside site, alive. Moving away, dying, or releasing early cancels.
+  - After plant: 40s fuse. If it expires, Attackers win the round.
+  - Defenders hold E for 7s at the planted site to defuse. Defuse = Defenders win the round immediately.
+  - Win results signaled via workspace attributes (`CoreForcedWinner`, `CorePlanted`, `CoreFuseEnd`) so Core.server and Rounds.server stay decoupled.
+  - If carrier dies, a new random living Attacker becomes carrier.
+- `src/client/Core.client.luau` (new): "PLANT"/"DEFUSE" touch button (Scale sizes, mobile-friendly) + E key via ContextActionService. Local progress bar while holding; fuse countdown when planted.
+- `Rounds.server.luau` `roundWinner()` now checks Core conditions (forced winner, fuse expiry -> Attackers) before elimination.
 - `Config.CoinCount = 0`: coin spawning removed from the arena for now; coin and saving code kept intact.
 
 ## How to test in Studio
 1. Rojo connected, press **Play**.
 2. Teams service has "Attackers" (orange) and "Defenders" (teal); players spawn on their team's pad.
-3. A round starts automatically: buy phase (20s, no shooting) → round (100s, shooting enabled).
-4. Shoot enemy players (4 hits = 100 health = defeat). Defeated players stay out until the next round.
-5. Round ends when one team is wiped or the timer runs out (defenders win on timer). Scores update; next round begins after a 5s round-end pause.
-6. After round 6, sides swap (teams change ends).
-7. First team to 7 round wins ends the match (MatchEnd phase).
+3. A round starts: buy phase (20s, no shooting) -> round (100s, shooting enabled).
+4. One random Attacker gets a gold Core ball above them. That player (carrier) sees a green "PLANT" button when near site A or B.
+5. Carrier holds PLANT for 4s inside a site -> Core planted, gold ball moves to the site, 40s fuse starts. Defenders see a red "DEFUSE" button.
+6. Fuse expires -> Attackers win the round. Or a Defender holds DEFUSE for 7s -> Defenders win immediately.
+7. Round scores update; first to 7 round wins ends the match. Sides swap after round 6.
+8. Elimination still works: last team standing wins the round if no Core action decides it first.
 
 ## Unfinished
-- The Core (step 5), buy menu (step 6), abilities (step 7), full HUD (step 8) not built yet. Round win conditions are elimination-based until the Core is added.
+- Buy menu (step 6), abilities (step 7), full HUD (step 8) not built yet.
 - Coins are disabled (CoinCount = 0); raise CoinCount in Config to bring coin spawning back.
 
 ## TODO for the human

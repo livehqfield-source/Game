@@ -28,6 +28,13 @@ local Config = {
 		SwapAfterRound = 6, -- sides swap after this round
 	},
 
+	-- Core (step 5). Plant / defuse / fuse timers.
+	Core = {
+		PlantSeconds = 4, -- hold time for attacker to plant
+		DefuseSeconds = 7, -- hold time for defender to defuse
+		FuseSeconds = 40, -- fuse time after plant before attackers win
+	},
+
 	DataStoreName = "PlayerData_v1", -- change the version to wipe everyone's saves
 }
 return Config

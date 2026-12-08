@@ -68,6 +68,18 @@ end
 
 -- Returns the team that won the round, or nil if the round is still undecided.
 local function roundWinner(): string?
+	-- Core win conditions (step 5): defuse or fuse expiry take priority.
+	local forced = workspace:GetAttribute("CoreForcedWinner")
+	if forced == "Attackers" or forced == "Defenders" then
+		return forced
+	end
+	if workspace:GetAttribute("CorePlanted") == true then
+		local fuseEnd = workspace:GetAttribute("CoreFuseEnd") or 0
+		if fuseEnd > 0 and os.clock() >= fuseEnd then
+			return "Attackers"
+		end
+	end
+	-- Elimination-based wins.
 	local attackerAlive = #getAlive("Attackers")
 	local defenderAlive = #getAlive("Defenders")
 	if attackerAlive == 0 and defenderAlive == 0 then
@@ -143,6 +155,7 @@ end
 
 local function endRound(winnerTeam: string)
 	roundActive = false
+	workspace:SetAttribute("CoreForcedWinner", "")
 	if winnerTeam == "Attackers" then
 		attackerScore += 1
 	else
