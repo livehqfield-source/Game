@@ -1,35 +1,29 @@
 # Game notes
 
-## Current state: step 5 (the Core) done
+## Current state: step 6 (buy menu) done
 - `src/server/Map.server.luau` builds the arena (step 1, unchanged).
 - `src/server/Teams.server.luau` splits players into Attackers/Defenders (step 2, unchanged).
 - `src/server/Gun.server.luau` + `src/client/Gun.client.luau` server-authoritative rifle (step 3, unchanged).
-- `src/server/Rounds.server.luau` buy phase, round timer, elimination wins, score to 7, side swap (step 4, unchanged).
-- `src/shared/Config.luau` gained a `Core` table: PlantSeconds = 4, DefuseSeconds = 7, FuseSeconds = 40. Plus `Gun` and `Rounds` tables from earlier steps.
-- `src/shared/Remotes.luau` added `"PlantCore"`, `"DefuseCore"`, `"CoreState"` to NAMES and returns the three RemoteEvents.
-- `src/server/Core.server.luau` (new): server-authoritative Core mechanics.
-  - At the start of each round, picks a random living Attacker to carry the Core (visible gold ball floating above them).
-  - Carrier holds E (or touch button) for 4s inside a CoreSite (A or B) to plant. Server validates: carrier, phase = Round, inside site, alive. Moving away, dying, or releasing early cancels.
-  - After plant: 40s fuse. If it expires, Attackers win the round.
-  - Defenders hold E for 7s at the planted site to defuse. Defuse = Defenders win the round immediately.
-  - Win results signaled via workspace attributes (`CoreForcedWinner`, `CorePlanted`, `CoreFuseEnd`) so Core.server and Rounds.server stay decoupled.
-  - If carrier dies, a new random living Attacker becomes carrier.
-- `src/client/Core.client.luau` (new): "PLANT"/"DEFUSE" touch button (Scale sizes, mobile-friendly) + E key via ContextActionService. Local progress bar while holding; fuse countdown when planted.
-- `Rounds.server.luau` `roundWinner()` now checks Core conditions (forced winner, fuse expiry -> Attackers) before elimination.
-- `Config.CoinCount = 0`: coin spawning removed from the arena for now; coin and saving code kept intact.
+- `src/server/Rounds.server.luau` buy phase, round timer, elimination + Core wins, score to 7, side swap (step 4, unchanged).
+- `src/server/Core.server.luau` + `src/client/Core.client.luau` plant/defuse/fuse (step 5, unchanged).
+- `src/shared/Buy.luau` (new): pure shared logic for credits, shop items, armor, purchase validation, and kill reporting.
+- `src/server/Buy.server.luau` (new): wires the shared Buy module to remotes, player lifecycle, and round-start credit awarding.
+- `src/client/Buy.client.luau` (new): touch-friendly buy menu GUI (Scale sizes, desktop+mobile) showing credits, 4 purchasable guns (Rifle free, SMG 500, Shotgun 700, Sniper 1100) and light armor (400). Server validates all purchases; client sends desired item name, server deducts credits and equips.
+- `src/shared/Config.luau` gained a `Buy` table (BaseCredits = 800, Win/Loss/Kill bonuses) and a `Shop` table (Guns prices + Armor). Plus `Gun`, `Rounds`, `Core` tables from earlier steps.
+- `src/shared/Remotes.luau` added `"BuyItem"` and `"CreditUpdate"` to NAMES.
 
 ## How to test in Studio
 1. Rojo connected, press **Play**.
-2. Teams service has "Attackers" (orange) and "Defenders" (teal); players spawn on their team's pad.
-3. A round starts: buy phase (20s, no shooting) -> round (100s, shooting enabled).
-4. One random Attacker gets a gold Core ball above them. That player (carrier) sees a green "PLANT" button when near site A or B.
-5. Carrier holds PLANT for 4s inside a site -> Core planted, gold ball moves to the site, 40s fuse starts. Defenders see a red "DEFUSE" button.
-6. Fuse expires -> Attackers win the round. Or a Defender holds DEFUSE for 7s -> Defenders win immediately.
-7. Round scores update; first to 7 round wins ends the match. Sides swap after round 6.
-8. Elimination still works: last team standing wins the round if no Core action decides it first.
+2. Players spawn on their team's pad. A round starts automatically: buy phase (20s, shooting disabled).
+3. A "BUY MENU" appears bottom-center. Credits balance updates after each round.
+4. In the buy menu: Rifle is FREE; SMG costs 500 cr, Shotgun 700, Sniper 1100, Armor 400 (grants +25 max HP).
+5. Click BUY → server deducts credits and equips the item; the selection persists through the round.
+6. After the buy phase, the round (100s) starts. Players spawn with their chosen gun and armor.
+7. Kill feeds update; credits award (win/loss/kill bonuses) appear at the start of the next buy phase.
+8. First team to 7 round wins the match; sides swap after round 6.
 
 ## Unfinished
-- Buy menu (step 6), abilities (step 7), full HUD (step 8) not built yet.
+- Full HUD (step 8) not built yet. Buy menu fully functional; Core win conditions work alongside elimination; coins disabled.
 - Coins are disabled (CoinCount = 0); raise CoinCount in Config to bring coin spawning back.
 
 ## TODO for the human
