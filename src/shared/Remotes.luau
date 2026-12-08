@@ -3,7 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local NAMES = { "CoinCollected", "Shoot" }
+local NAMES = { "CoinCollected", "Shoot", "RoundState" }
 
 local folder: Folder
 if RunService:IsServer() then
@@ -22,4 +22,5 @@ end
 return {
 	CoinCollected = folder:WaitForChild("CoinCollected") :: RemoteEvent,
 	Shoot = folder:WaitForChild("Shoot") :: RemoteEvent,
+	RoundState = folder:WaitForChild("RoundState") :: RemoteEvent,
 }

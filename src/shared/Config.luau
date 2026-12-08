@@ -20,6 +20,14 @@ local Config = {
 		ReloadSeconds = 2, -- time to reload
 	},
 
+	-- Rounds (step 4). Buy phase, round timer, win score, side swap.
+	Rounds = {
+		BuyPhaseSeconds = 20, -- players wait in spawn before the round starts
+		RoundSeconds = 100, -- round timer
+		RoundsToWin = 7, -- first team to this many round wins wins the match
+		SwapAfterRound = 6, -- sides swap after this round
+	},
+
 	DataStoreName = "PlayerData_v1", -- change the version to wipe everyone's saves
 }
 return Config

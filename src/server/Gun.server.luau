@@ -56,6 +56,11 @@ local function damageHumanoid(hitPart: BasePart, amount: number)
 end
 
 shootRemote.OnServerEvent:Connect(function(player: Player)
+	-- No shooting during buy phase or between rounds.
+	if workspace:GetAttribute("RoundPhase") ~= "Round" then
+		return
+	end
+
 	local s = getState(player)
 	local now = os.clock()
 
