@@ -2,6 +2,7 @@
 
 This repo is a **Roblox game** for HQ Live, written in **Luau** and synced into Roblox Studio with **Rojo**. A reviewer checks every change after you, so keep code simple and readable.
 (The `web/` folder holds old browser-game experiments. Leave it alone unless asked.)
+**Read `GAME_IDEA.md` first.** It describes the game and the build steps. Only build the step you are asked for.
 
 ## Where code goes (do not change the layout)
 | Folder | Ends up in Roblox as | Use for |
@@ -35,7 +36,7 @@ Do NOT edit `default.project.json` unless asked.
 - Nothing that breaks the Roblox Terms or community rules (no gambling for Robux, no real-money trading, keep it suitable for kids).
 
 ## Things you cannot do from code (say so in NOTES.md instead)
-Building the map/3D models, uploading images or sounds, making Game Passes/Developer Products (you get their ID numbers from the Creator Dashboard), and publishing. Leave a clear TODO in NOTES.md for the human.
+Detailed 3D models and terrain (simple maps built from parts by a server script are fine), uploading images or sounds, making Game Passes/Developer Products (you get their ID numbers from the Creator Dashboard), and publishing. Leave a clear TODO in NOTES.md for the human.
 
 ## When you finish
 Update `NOTES.md`:

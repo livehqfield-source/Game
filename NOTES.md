@@ -15,4 +15,4 @@
 - No map: coins spawn on the default baseplate.
 
 ## TODO for the human
-- Decide the game idea.
+- Game idea decided: see GAME_IDEA.md. Next: step 1 (map).
